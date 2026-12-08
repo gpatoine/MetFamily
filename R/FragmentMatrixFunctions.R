@@ -1019,15 +1019,13 @@ mzClustGeneric <- function(p,
 #' @param fileSpectra path
 #' @param parameterSet list of parameters
 #' @param progress logical
-#' @param fileType optional file type/extension (e.g., "mztab", "txt") to explicitly specify format
 #'
 #' @returns resultObj
 #' @export
 convertToProjectFile <- function(filePeakMatrixPath, 
                                  fileSpectra,
                                  parameterSet, 
-                                 progress = FALSE,
-                                 fileType = NULL){
+                                 progress = FALSE){
   ## parse MS/MS spectra ----
   
   if(!is.na(progress))  if(progress)  incProgress(amount = 0.01, detail = paste("Parsing MS/MS file...", sep = "")) else print(paste("Parsing MS/MS file...", sep = ""))
@@ -1079,32 +1077,32 @@ convertToProjectFile <- function(filePeakMatrixPath,
     
   } else {
 
-    # Check fileType and extension for mztab, otherwise check headers
-    if(tolower(fileType) == "mztab" || tools::file_ext(filePeakMatrixPath) == "mztab") {
+    # Check extension for mztab, otherwise check headers
+    if(tolower(tools::file_ext(filePeakMatrixPath)) == "mztab") {
       print("Detected mztab format")
       readMzTabM(filePeakMatrixPath)
 
-    }
-
+  } else {
     # check provider based on first line
     line1 <- readLines(filePeakMatrixPath, n = 1)
-
+    
     if(stringr::str_starts(
       line1, 'id,mz,mz_range:min,mz_range:max,rt,rt_range:min,rt_range:max')) {
-      print("Detected MZmine format")
-      readMZmine(filePeakMatrixPath)
-      
-    } else if (stringr::str_starts(
-      line1, '\"FEATURE_ID\",\"RT\",\"PEPMASS\",\"CCS\"')) {
-      print("Detected MetaboScape format")
-      readMetaboscape(filePeakMatrixPath)
-      
-    } else if (stringr::str_starts(line1, '\t\t\t\t')) {
-      print("Detected MS-Dial format")
-      readMSDial(filePeakMatrixPath)
-      
-    } else {
-      stop("MS1 file format unclear")
+        print("Detected MZmine format")
+        readMZmine(filePeakMatrixPath)
+        
+      } else if (stringr::str_starts(
+        line1, '\"FEATURE_ID\",\"RT\",\"PEPMASS\",\"CCS\"')) {
+          print("Detected MetaboScape format")
+          readMetaboscape(filePeakMatrixPath)
+          
+      } else if (stringr::str_starts(line1, '\t\t\t\t')) {
+        print("Detected MS-Dial format")
+        readMSDial(filePeakMatrixPath)
+        
+      } else {
+        stop("MS1 file format unclear")
+      }
     }
   }
 

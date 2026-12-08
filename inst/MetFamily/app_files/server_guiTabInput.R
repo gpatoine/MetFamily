@@ -1,15 +1,14 @@
 
 #Extended task for Dataimport
 importDataTask <- ExtendedTask$new(function(fileMs1Path, fileMs2Path, fileAnnotPath, 
-                                            parameterSet, siriusFileColumnName, fileMs1Type) {
+                                            parameterSet, siriusFileColumnName) {
   promise_result <- promises::future_promise({
     resultObj <- tryCatch({
       convertToProjectFile(
         filePeakMatrixPath = fileMs1Path, 
         fileSpectra = fileMs2Path, 
         parameterSet = parameterSet, 
-        progress = FALSE,
-        fileType = fileMs1Type
+        progress = FALSE
       )
     }, error = function(e) {
       stop(e)
@@ -491,20 +490,12 @@ importData <- function(importMS1andMS2data){
   # error handling
   tryCatch({
     
-    # Extract file type from filename if available
-    fileMs1Type <- if(!is.null(fileMs1Name)) {
-      tolower(tools::file_ext(fileMs1Name))
-    } else {
-      NULL
-    }
-    
     importDataTask$invoke(
       fileMs1Path = fileMs1Path,
       fileMs2Path = fileMs2Path, 
       fileAnnotPath = fileAnnotPath,
       parameterSet = parameterSet,
-      siriusFileColumnName = input$siriusFileColumnName,
-      fileMs1Type = fileMs1Type
+      siriusFileColumnName = input$siriusFileColumnName
     )
     
   }, error = function(e) {
